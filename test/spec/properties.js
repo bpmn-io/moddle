@@ -894,6 +894,94 @@ describe('properties', function() {
 
           });
 
+
+          describe('containment check', function() {
+
+            it('should keep parents of removed elements of different types still contained', function() {
+
+              // given
+              var complex = model.create('props:Complex'),
+                  base = model.create('props:BaseWithId');
+
+              var containers = model.create('props:Containers', {
+                children: [ complex ],
+                base: base,
+                genericChildren: [ complex, base ]
+              });
+
+              // when
+              containers.set('genericChildren', []);
+
+              // then
+              expect(complex.$parent).to.equal(containers);
+              expect(base.$parent).to.equal(containers);
+            });
+
+
+            it('should unset parents of removed elements of different types', function() {
+
+              // given
+              var complex = model.create('props:Complex'),
+                  base = model.create('props:BaseWithId');
+
+              var containers = model.create('props:Containers', {
+                children: [ model.create('props:Complex') ],
+                genericChildren: [ complex, base ]
+              });
+
+              // when
+              containers.set('genericChildren', []);
+
+              // then
+              expect(complex.$parent).not.to.exist;
+              expect(base.$parent).not.to.exist;
+            });
+
+
+            it('should keep parent of removed generic element still contained', function() {
+
+              // given
+              var generic = model.createAny('other:Foo', 'http://other');
+
+              var containers = model.create('props:Containers', {
+                genericChildren: [ generic ]
+              });
+
+              containers.set('generic', generic);
+
+              // when
+              containers.set('genericChildren', []);
+
+              // then
+              expect(generic.$parent).to.equal(containers);
+            });
+
+
+            it('should not scan unrelated collections', function() {
+
+              // given
+              var children = [];
+
+              for (var i = 0; i < 20000; i++) {
+                children.push(model.create('props:Complex'));
+              }
+
+              var containers = model.create('props:Containers', { children });
+
+              var start = Date.now();
+
+              // when
+              for (var j = 0; j < 20000; j++) {
+                containers.set('base', model.create('props:BaseWithId'));
+              }
+
+              // then
+              // takes seconds if the unrelated `children` are scanned per set
+              expect(Date.now() - start).to.be.below(2000);
+            });
+
+          });
+
         });
 
       });

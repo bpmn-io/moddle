@@ -178,6 +178,7 @@
         { "name": "otherEmbedded", "type": "Complex" },
         { "name": "children", "type": "Complex", "isMany": true },
         { "name": "references", "type": "Complex", "isMany": true, "isReference": true },
+        { "name": "base", "type": "BaseWithId" },
         { "name": "generic", "type": "Element" },
         { "name": "genericChildren", "type": "Element", "isMany": true }
       ]
