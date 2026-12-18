@@ -1,5 +1,6 @@
+import { globSync } from 'node:fs';
+
 import Ajv from 'ajv';
-import FastGlob from 'fast-glob';
 
 import { readFile } from '../helper.js';
 import expect from '../expect.js';
@@ -16,7 +17,7 @@ describe('JSON schema', function() {
   });
 
 
-  for (const file of FastGlob.globSync('test/fixtures/model/**/*.json')) {
+  for (const file of globSync('test/fixtures/model/**/*.json')) {
 
     it(`should validate fixture: ${file}`, function() {
 
